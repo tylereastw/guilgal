@@ -724,3 +724,18 @@ html { scroll-padding-top: 96px; }
 .opp h2.opp__h span::after { content: " /"; }
 .opp__contact .hero__actions { margin: 0; }
 .opp__contact .btn { width: auto; }
+
+/* company details: footer line and panel on Contact and About */
+.footer__company { display: grid; gap: 2px; }
+.footer__company strong { color: var(--gold); font: 700 .82rem var(--head); letter-spacing: .06em; }
+.footer__company span { color: rgba(255,255,255,.75); }
+.company { margin-top: 22px; background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 6px; padding: 20px 22px; }
+.company__head { margin: 0 0 4px; font-size: 1.05rem; color: var(--green); }
+.company__as { margin: 0 0 14px; font: 700 .86rem var(--head); letter-spacing: .05em; color: var(--gold-deep); }
+.company__dl { margin: 0; display: grid; gap: 8px; }
+.company__dl div { display: grid; grid-template-columns: 190px 1fr; gap: 12px; font-size: .92rem; border-top: 1px solid var(--line); padding-top: 8px; }
+.company__dl div:first-child { border-top: 0; padding-top: 0; }
+.company__dl dt { font: 700 .72rem var(--head); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); padding-top: 2px; }
+.company__dl dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+#company .company { margin-top: 0; }
+@media (max-width: 600px) { .company__dl div { grid-template-columns: 1fr; gap: 2px; } }
