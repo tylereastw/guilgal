@@ -31,10 +31,16 @@ SITE = LIVE_SITE
 EMAIL = "john@guilgal.org"
 MEDIA = "members/media/"   # project-only images, served behind the partner login
 QR_SALT = "gi-qr-7f3c9a1e"  # QR image names are hashed so they do not reveal project names
-COMPANY = "Guilgal-UK Ltd"
+# Legal identity, as supplied by John Boardman (Director). Shown in the footer of every page,
+# on the Contact and About pages, in the legal pages, briefs and invitations.
+COMPANY = "GUILGAL-UK LTD"
+TRADING = "GUILGAL INTERNATIONAL"
+TRADING_AS = f"{COMPANY} trading as {TRADING}"
 COMPANY_NO = "17570515"
-REG_OFFICE = "71-75 Shelton Street, Covent Garden, London, WC2H 9JQ, United Kingdom"
-LEGAL = f"Guilgal International is a trading name of {COMPANY}, registered in England and Wales, company number {COMPANY_NO}. Registered office: {REG_OFFICE}."
+REG_OFFICE = "71–75 Shelton Street, Covent Garden, London, WC2H 9JQ, United Kingdom"
+DIRECTOR = "John Boardman"
+CH_URL = f"https://find-and-update.company-information.service.gov.uk/company/{COMPANY_NO}"
+LEGAL = f"{TRADING_AS}. Registered in England and Wales, company number {COMPANY_NO}. Registered office: {REG_OFFICE}."
 IMG = "public/images/v2/"
 INDICATIVE = "Information is indicative and subject to technical review and agreement."
 
@@ -89,7 +95,7 @@ def dot(name, lg=False):
 # ---------------------------------------------------------------- shared data
 NAV = [
     ("Home", ""),
-    ("About", "about/", [("About Guilgal International", "about/"), ("Our Name", "about/#our-name"), ("Meet the Team", "about/team/")]),
+    ("About", "about/", [("About Guilgal International", "about/"), ("Our Name", "about/#our-name"), ("Meet the Team", "about/team/"), ("Company Information", "about/#company")]),
     ("Projects", "projects/"),
     ("Investors", "investors/"),
     ("Contact", "contact/"),
@@ -351,7 +357,8 @@ def footer(p):
       </div>
     </div>
     <div class="wrap footer__bottom">
-      <p>{LEGAL} <a href="{p}privacy/">Privacy</a> · <a href="{p}cookies/">Cookies</a> · <a href="{p}terms/">Terms</a> · <a href="{p}cookies/" data-cookie-settings>Cookie settings</a></p>
+      <p class="footer__company"><strong>{TRADING_AS}</strong><span>Company number <a href="{CH_URL}" rel="noopener">{COMPANY_NO}</a> · Registered in England and Wales · Registered office: {REG_OFFICE} · Director: {DIRECTOR}</span></p>
+      <p><a href="{p}privacy/">Privacy</a> · <a href="{p}cookies/">Cookies</a> · <a href="{p}terms/">Terms</a> · <a href="{p}cookies/" data-cookie-settings>Cookie settings</a></p>
     </div>
   </footer>'''
 
@@ -455,14 +462,27 @@ def enquiry_form(p, title="Send Us a Message", projects=True, name="contact"):
         </form></div>'''
 
 
-def contact_block(p, form="contact"):
+def company_details(p, heading="Company information"):
+    rows = [("Registered company", COMPANY), ("Trading name", TRADING),
+            ("Company registration number", f'<a href="{CH_URL}" rel="noopener">{COMPANY_NO}</a>'),
+            ("Registered in", "England and Wales"), ("Registered office", REG_OFFICE),
+            ("Director", f"{DIRECTOR} – Director"), ("Email", f'<a href="mailto:{EMAIL}">{EMAIL}</a>')]
+    dl = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in rows)
+    return f'''<div class="company" id="company-details">
+          <h3 class="company__head">{heading}</h3>
+          <p class="company__as">{TRADING_AS}</p>
+          <dl class="company__dl">{dl}</dl>
+        </div>'''
+
+
+def contact_block(p, form="contact", company=False):
     return f'''    <section class="section" id="contact-us">
       <div class="wrap contact2">
         <div>
           <div class="shead"><h2>Get in Touch</h2></div>
           <p class="lead">We welcome enquiries from investors, partners and strategic collaborators worldwide.</p>
           <ul class="contact-list"><li>{dot("mail")}<div><strong>Email us</strong><a href="mailto:{EMAIL}">{EMAIL}</a></div></li></ul>
-          <p class="small" style="margin-top:18px">{LEGAL}</p>
+          {company_details(p) if company else f'<p class="small" style="margin-top:18px">{LEGAL}</p>'}
         </div>
         {enquiry_form(p, name=form)}
       </div>
@@ -628,6 +648,18 @@ def about():
       </div>
     </section>
 
+    <section class="section section--cream2" id="company">
+      <div class="wrap grid-2" style="align-items:start">
+        <div>
+          <p class="label">The company behind Guilgal International</p>
+          <h2>Company Information</h2>
+          <p class="lead">Guilgal International is the trading name of {COMPANY}, a company registered in England and Wales.</p>
+          <p class="lead">{DIRECTOR} is the company's Director.</p>
+        </div>
+        {company_details(p, "Registered company details")}
+      </div>
+    </section>
+
     <section class="band">
       <div class="band__bg"><img src="{p}{IMG}home-hero.jpg" alt=""></div>
       <div class="wrap band__grid">
@@ -766,7 +798,7 @@ def contact():
     p = "../"
     inner = '''<p class="label label--light">Contact</p><h1>Contact Guilgal International</h1>
           <p class="hero__sub">We welcome enquiries from investors, partners and strategic collaborators worldwide.</p>'''
-    body = hero(p, "about-hero.jpg", inner) + contact_block(p)
+    body = hero(p, "about-hero.jpg", inner) + contact_block(p, company=True)
     page("contact/", "Contact | Guilgal International", f"Contact Guilgal International by email at {EMAIL}.", "Contact", body, p)
 
 
@@ -1359,7 +1391,6 @@ def brief_page(slug, card_name):
     out.write_text(html)
 
 
-CH_URL = f"https://find-and-update.company-information.service.gov.uk/company/{COMPANY_NO}"
 
 
 def legal_page(slug, title, desc, intro, sections):
@@ -1378,7 +1409,7 @@ def legal_page(slug, title, desc, intro, sections):
 
 
 def privacy_policy():
-    who = f"""<p>Guilgal International is a trading name of <strong>{COMPANY}</strong>, a company registered in England and Wales with company number <a href="{CH_URL}" rel="noopener">{COMPANY_NO}</a>. Our registered office is at {REG_OFFICE}. In this policy "we", "us" and "our" mean {COMPANY}, trading as Guilgal International.</p>
+    who = f"""<p>This website is operated by <strong>{TRADING_AS}</strong>, a company registered in England and Wales with company number <a href="{CH_URL}" rel="noopener">{COMPANY_NO}</a>. Our registered office is at {REG_OFFICE}. Our Director is {DIRECTOR}. In this policy "we", "us" and "our" mean {TRADING_AS}.</p>
       <p>We are the controller of the personal data described in this policy. For any question about it, or to exercise your rights, email <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>"""
     collect = """<p>We collect only the information needed for the purposes below.</p>
       <ul>
@@ -1430,7 +1461,7 @@ def privacy_policy():
       <p><strong>Other websites.</strong> Our website links to other websites. We are not responsible for their privacy practices.</p>
       <p><strong>Children.</strong> Our website and services are intended for businesses and professional investors, not for children.</p>
       <p><strong>Changes.</strong> We may update this policy from time to time. The latest version will always be on this page, with the date it was last updated.</p>"""
-    legal_page("privacy", "Privacy Policy", f"How {COMPANY}, trading as Guilgal International, collects and uses personal data.",
+    legal_page("privacy", "Privacy Policy", f"How {TRADING_AS} collects and uses personal data.",
                "This policy explains how we collect, use and protect personal data when you use this website, contact us or use the partner portal.",
                [("who", "Who we are", who), ("collect", "Information we collect", collect), ("use", "How we use it and our lawful bases", use),
                 ("share", "Who we share it with", share), ("transfers", "International transfers", transfers), ("keep", "How long we keep it", keep),
@@ -1438,7 +1469,7 @@ def privacy_policy():
 
 
 def terms_of_use():
-    about = f"""<p>These terms apply to your use of this website, including the private partner portal. The website is operated by <strong>{COMPANY}</strong>, trading as Guilgal International, a company registered in England and Wales with company number <a href="{CH_URL}" rel="noopener">{COMPANY_NO}</a> ("we", "us", "our"). Our registered office is at {REG_OFFICE}.</p>
+    about = f"""<p>These terms apply to your use of this website, including the private partner portal. The website is operated by <strong>{TRADING_AS}</strong>, a company registered in England and Wales with company number <a href="{CH_URL}" rel="noopener">{COMPANY_NO}</a> ("we", "us", "our"). Our registered office is at {REG_OFFICE}.</p>
       <p>By using the website you agree to these terms. If you do not agree, please do not use it.</p>"""
     role = """<p>Guilgal International facilitates mineral and energy project opportunities, mainly in Africa. We identify and coordinate opportunities and introduce project owners, investors, technical specialists and commercial partners.</p>
       <p>We are not a mining operator, broker, fund, lender or investment, financial, legal or tax adviser. Nothing on this website is investment advice, a financial promotion, a recommendation, or an offer or solicitation to buy, sell or invest in anything. Any arrangement with us or with a project owner will be set out in separate written agreements.</p>"""
@@ -1485,7 +1516,7 @@ def cookie_policy():
     table = "".join(f"<tr><td>{e(a)}</td><td>{e(b)}</td><td>{e(c)}</td><td>{e(d)}</td><td>{e(x)}</td></tr>" for a, b, c, d, x in rows)
     body = hero(p, "about-river.jpg", "<h1>Cookie Policy</h1>") + f'''
     <section class="section"><div class="wrap legal">
-      <p class="lead">This policy explains how {COMPANY}, trading as Guilgal International ("we"), uses cookies and similar technologies on {SITE}.</p>
+      <p class="lead">This policy explains how {TRADING_AS} ("we") uses cookies and similar technologies on {SITE}.</p>
       <h2>What cookies are</h2>
       <p>Cookies are small files stored on your device by websites you visit. Some are essential for a site to work; others help the site owner understand how it is used.</p>
       <h2>Cookies we use</h2>
